@@ -37,13 +37,11 @@ While awaiting a response, chat displays `Processing <submitted query>` with a t
 
 See [Development](docs/development.md) for implementation guidance and [Operations](docs/operations.md) for proxy behavior and troubleshooting.
 
-## Operations
+## Deploy on a Server
 
-On the server, run `make server-build && make server-run`. These are aliases for `make build` and `make up`: the UI starts detached with `unless-stopped` and keeps running after SSH logout. It still binds to the server's loopback interface. From your laptop, run `ssh -N -L 5000:127.0.0.1:5000 LOGIN@SERVER` and open [http://127.0.0.1:5000](http://127.0.0.1:5000). Closing the tunnel stops browser access, not the UI.
+With Docker and KIO1 ready on the server, run `make server-build && make server-run` from the UI checkout. This starts the UI in the background on the server's loopback interface. From your laptop, run `ssh -N -L 5000:127.0.0.1:5000 LOGIN@SERVER` (or use `server` if that's your SSH host alias), then open [http://127.0.0.1:5000](http://127.0.0.1:5000).
 
-Use `make logs`, `make status`, `make stop`, and `docker start kio-ui` to manage the existing container. Rebuild after frontend or proxy edits. For detached replacements, stop and rename the old `kio-ui` container before relaunching; do not prune unrelated containers.
-
-If an older container fails with `Permission denied` on the Nginx template, rebuild with `make server-build` and recreate the container. `docker start` still uses the old image.
+See the [server deployment runbook](docs/operations.md#server-deployment) for prerequisites, verification, configuration overrides, and updates.
 
 `/health` checks UI serving only. Backend settings are loaded before chat/history initialization. Failure leaves chat input and workflow dispatch disabled; reload after KIO1 recovers. No workflow is replayed or dispatched automatically. Proxy failures remain visible to the browser and nginx logs.
 
